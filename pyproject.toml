@@ -1,0 +1,14 @@
+[project]
+name = "ecom"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "alembic>=1.18.4",
+    "fastapi-users[sqlalchemy]>=15.0.5",
+    "fastapi[standard]>=0.137.1",
+    "psycopg2-binary>=2.9.12",
+    "sqlalchemy>=2.0.50",
+]
