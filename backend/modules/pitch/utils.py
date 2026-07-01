@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from .schemas import PitchCreate, PitchRead
 import uuid
+from fastapi import HTTPException
 
 async def _get_all_pitches(
     db: AsyncSession
@@ -43,3 +44,17 @@ async def _create_pitch(
     await db.commit()
     await db.refresh(new_pitch) 
     return new_pitch
+
+async def _delete_pitch(
+    pitch_id: uuid.UUID,
+    user: User,
+    db: AsyncSession
+) -> None:
+    result = await db.execute(select(Pitch).where(Pitch.id == pitch_id))
+    pitch = result.scalar_one_or_none()
+    if pitch is None:
+        raise HTTPException(status_code=404, detail="Pitch not found")
+    if pitch.author_id != user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this pitch")
+    await db.delete(pitch)
+    await db.commit()

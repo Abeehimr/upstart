@@ -12,7 +12,8 @@ from .utils import (
     _get_all_pitches,
     _create_pitch,
     _get_pitch_by_id,
-    _get_pitches_by_user
+    _get_pitches_by_user,
+    _delete_pitch
 )
 
 router = APIRouter()
@@ -57,3 +58,12 @@ async def get_my_pitches(
     db: AsyncSession = Depends(get_async_session)
 ):
     return await _get_pitches_by_user(user.id, db)
+
+
+@router.delete("/<pitch_id>", status_code=204)
+async def delete_pitch(
+    pitch_id: uuid.UUID,
+    user: User = Depends(current_active_user),
+    db: AsyncSession = Depends(get_async_session)
+):
+    await _delete_pitch(pitch_id, user, db)
