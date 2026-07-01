@@ -1,5 +1,4 @@
 import uuid
-
 from fastapi import Depends, Request
 from fastapi_users import BaseUserManager, FastAPIUsers, UUIDIDMixin, models
 from fastapi_users.authentication import (
@@ -8,6 +7,7 @@ from fastapi_users.authentication import (
     JWTStrategy,
 )
 from fastapi_users.db import SQLAlchemyUserDatabase
+# from backend.mail import send_verification_email
 
 from backend.db import User, get_user_db
 from backend.config import Config
@@ -29,7 +29,27 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         self, user: User, token: str, request: Request | None = None
     ):
         print(f"Verification requested for user {user.id}. Verification token: {token}")
+        # await send_verification_email(user.email, token)
+        
 
+    # async def on_after_register(self, user: User, request: Request | None = None) -> None:
+    #     await send_verification_email(user.email, token)
+    #     return await super().on_after_register(user, request)
+
+
+    # async def on_after_register(self, user: User, request: Optional[Request] = None):
+        # token_data = {
+        #     "user_id": str(user.id),
+        #     "email": user.email,
+        #     "aud": self.verification_token_audience,
+        # }
+        # token = generate_jwt(
+        #     token_data,
+        #     self.verification_token_secret,
+        #     self.verification_token_lifetime_seconds,
+        # )
+        # sendEmail("Email Confirmation", user.email, token)
+        # 
 
 async def get_user_manager(user_db: SQLAlchemyUserDatabase = Depends(get_user_db)):
     yield UserManager(user_db)
@@ -51,3 +71,5 @@ auth_backend = AuthenticationBackend(
 fastapi_users = FastAPIUsers[User, uuid.UUID](get_user_manager, [auth_backend])
 
 current_active_user = fastapi_users.current_user(active=True)
+
+
